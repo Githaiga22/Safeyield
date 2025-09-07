@@ -1,14 +1,15 @@
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
 import Autoplay from "embla-carousel-autoplay";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { 
-  ArrowRight, 
-  Shield, 
-  TrendingUp, 
-  Zap, 
+import {
+  ArrowRight,
+  Shield,
+  TrendingUp,
+  Zap,
   DollarSign,
   Lock,
   Eye,
@@ -20,12 +21,49 @@ import {
   ChevronDown
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { Header } from "@/components/Header";
+import { Footer } from "@/components/Footer";
 
 interface LandingPageProps {
   onGetStarted: () => void;
+  walletConnected?: boolean;
+  walletAddress?: string;
+  onWalletConnect?: () => void;
+  onWalletDisconnect?: () => void;
+  darkMode?: boolean;
+  onToggleDarkMode?: () => void;
 }
 
-export function LandingPage({ onGetStarted }: LandingPageProps) {
+export function LandingPage({
+  onGetStarted,
+  walletConnected = false,
+  walletAddress,
+  onWalletConnect = () => {},
+  onWalletDisconnect = () => {},
+  darkMode = true,
+  onToggleDarkMode = () => {}
+}: LandingPageProps) {
+  const [typedText, setTypedText] = useState("");
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const fullText = "Your DeFi Yield, Optimized & Secure";
+
+  useEffect(() => {
+    // Reset animation on component mount
+    setTypedText("");
+    setCurrentIndex(0);
+  }, []);
+
+  useEffect(() => {
+    if (currentIndex < fullText.length) {
+      const timeout = setTimeout(() => {
+        setTypedText(fullText.slice(0, currentIndex + 1));
+        setCurrentIndex(prev => prev + 1);
+      }, 100);
+
+      return () => clearTimeout(timeout);
+    }
+  }, [currentIndex, fullText]);
+
   const features = [
     {
       icon: TrendingUp,
@@ -82,6 +120,15 @@ export function LandingPage({ onGetStarted }: LandingPageProps) {
 
   return (
     <div className="min-h-screen bg-background">
+      <Header
+        walletConnected={walletConnected}
+        walletAddress={walletAddress}
+        onWalletConnect={onWalletConnect}
+        onWalletDisconnect={onWalletDisconnect}
+        darkMode={darkMode}
+        onToggleDarkMode={onToggleDarkMode}
+      />
+
       {/* Hero Section */}
       <section className="relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-accent/5 to-background"></div>
@@ -92,9 +139,17 @@ export function LandingPage({ onGetStarted }: LandingPageProps) {
             </Badge>
             
             <h1 className="text-5xl md:text-6xl font-bold mb-6 bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent">
-              Your DeFi Yield,
-              <br />
-              <span className="text-foreground">Optimized & Secure</span>
+              {currentIndex <= 16 ? (
+                <>{typedText}<span className="animate-pulse">|</span></>
+              ) : (
+                <>
+                  Your DeFi Yield,
+                  <br />
+                  <span className="text-foreground">
+                    {typedText.slice(17)}<span className="animate-pulse">|</span>
+                  </span>
+                </>
+              )}
             </h1>
             
             <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto leading-relaxed">
@@ -542,6 +597,8 @@ export function LandingPage({ onGetStarted }: LandingPageProps) {
           </div>
         </div>
       </section>
+
+      <Footer />
     </div>
   );
 }
