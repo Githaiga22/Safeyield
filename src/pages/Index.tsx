@@ -69,7 +69,15 @@ const Index = () => {
   if (!showApp) {
     return (
       <div className={`min-h-screen bg-background ${darkMode ? "dark" : ""}`}>
-        <LandingPage onGetStarted={handleGetStarted} />
+        <LandingPage
+          onGetStarted={handleGetStarted}
+          walletConnected={walletConnected}
+          walletAddress={walletAddress}
+          onWalletConnect={handleWalletConnect}
+          onWalletDisconnect={handleWalletDisconnect}
+          darkMode={darkMode}
+          onToggleDarkMode={handleToggleDarkMode}
+        />
       </div>
     );
   }
