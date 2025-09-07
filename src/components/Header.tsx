@@ -33,7 +33,7 @@ export function Header({
   };
 
   return (
-    <header className="border-b border-border bg-card/50 backdrop-blur-md">
+    <header className="border-b border-border bg-card backdrop-blur-md">
       <div className="container mx-auto px-4 py-4">
         <div className="flex items-center justify-between">
           {/* Logo + App Name */}
